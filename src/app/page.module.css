@@ -1385,6 +1385,7 @@
 }
 
 .songSnapshotTimelineTab:focus-visible,
+.songSnapshotTimelinePanelFocus:focus-visible,
 .songSnapshotTimelineLink:focus-visible {
   outline: 2px solid var(--yellow-neon);
   outline-offset: 2px;
@@ -1412,6 +1413,11 @@
   font-family: var(--font-marker);
   font-size: 1.02rem;
   color: var(--yellow-neon);
+}
+
+.songSnapshotTimelinePanelFocus {
+  min-height: 100%;
+  border-radius: 20px;
 }
 
 .songSnapshotTimelinePanel {

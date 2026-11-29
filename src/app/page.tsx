@@ -2399,20 +2399,26 @@ const SongSnapshotSection = () => {
           </div>
 
           <div className={styles.songSnapshotTimelineShell}>
-            <div className={styles.songSnapshotTimelineTabs} role="tablist" aria-label="Friday I'm in Love release milestones">
-              {RELEASE_MILESTONES.map((milestone) => (
+            <div className={styles.songSnapshotTimelineTabs} role="tablist" aria-orientation="vertical" aria-label="Friday I'm in Love release milestones">
+              {RELEASE_MILESTONES.map((milestone, index) => (
                 <button
                   key={milestone.id}
                   type="button"
                   role="tab"
                   id={`release-milestone-tab-${milestone.id}`}
                   aria-selected={selectedMilestone.id === milestone.id}
-                  aria-controls={`release-milestone-panel-${milestone.id}`}
+                  aria-controls="release-milestone-panel"
                   tabIndex={selectedMilestone.id === milestone.id ? 0 : -1}
                   className={`${styles.songSnapshotTimelineTab} ${
                     selectedMilestone.id === milestone.id ? styles.songSnapshotTimelineTabActive : ""
                   }`}
                   onClick={() => setSelectedMilestoneId(milestone.id)}
+                  onKeyDown={(event) => handleVerticalTabKey(
+                    event,
+                    index,
+                    Array.from(event.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>('[role="tab"]')),
+                    (nextIndex) => setSelectedMilestoneId(RELEASE_MILESTONES[nextIndex].id),
+                  )}
                 >
                   <span className={styles.songSnapshotTimelineTabPhase}>{milestone.phase}</span>
                   <span className={styles.songSnapshotTimelineTabLabel}>{milestone.tabLabel}</span>
@@ -2420,38 +2426,43 @@ const SongSnapshotSection = () => {
               ))}
             </div>
 
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.article
-                key={selectedMilestone.id}
-                id={`release-milestone-panel-${selectedMilestone.id}`}
-                role="tabpanel"
-                aria-labelledby={`release-milestone-tab-${selectedMilestone.id}`}
-                className={styles.songSnapshotTimelinePanel}
-                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -12 }}
-                transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, ease: "easeOut" }}
-              >
-                <p className={styles.songSnapshotTimelineKicker}>{selectedMilestone.phase}</p>
-                <h4 className={styles.songSnapshotTimelineHeadline}>{selectedMilestone.headline}</h4>
-                <p className={styles.songSnapshotTimelineBody}>{selectedMilestone.body}</p>
-                <p className={styles.songSnapshotTimelineNote}>{selectedMilestone.fanNote}</p>
+            <div
+              id="release-milestone-panel"
+              role="tabpanel"
+              aria-labelledby={`release-milestone-tab-${selectedMilestone.id}`}
+              tabIndex={0}
+              className={styles.songSnapshotTimelinePanelFocus}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.article
+                  key={selectedMilestone.id}
+                  className={styles.songSnapshotTimelinePanel}
+                  initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -12 }}
+                  transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, ease: "easeOut" }}
+                >
+                  <p className={styles.songSnapshotTimelineKicker}>{selectedMilestone.phase}</p>
+                  <h4 className={styles.songSnapshotTimelineHeadline}>{selectedMilestone.headline}</h4>
+                  <p className={styles.songSnapshotTimelineBody}>{selectedMilestone.body}</p>
+                  <p className={styles.songSnapshotTimelineNote}>{selectedMilestone.fanNote}</p>
 
-                <div className={styles.songSnapshotTimelineActions}>
-                  <a
-                    href={selectedMilestone.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.songSnapshotTimelineLink}
-                  >
-                    Source: {selectedMilestone.source}
-                  </a>
-                  <a href={selectedMilestone.cueHref} className={styles.songSnapshotTimelineLink}>
-                    {selectedMilestone.cueLabel}
-                  </a>
-                </div>
-              </motion.article>
-            </AnimatePresence>
+                  <div className={styles.songSnapshotTimelineActions}>
+                    <a
+                      href={selectedMilestone.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.songSnapshotTimelineLink}
+                    >
+                      Source: {selectedMilestone.source}
+                    </a>
+                    <a href={selectedMilestone.cueHref} className={styles.songSnapshotTimelineLink}>
+                      {selectedMilestone.cueLabel}
+                    </a>
+                  </div>
+                </motion.article>
+              </AnimatePresence>
+            </div>
           </div>
         </div>
 
