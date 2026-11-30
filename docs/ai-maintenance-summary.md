@@ -1,57 +1,57 @@
-# Daily maintenance — 2026-11-29
+# Daily maintenance — 2026-11-30
 
 ## Pull request description
 
-Fix keyboard access to the existing Release Glow Trail. Its four milestone tabs
-used a single Tab stop but had no arrow-key handler, leaving the other milestones
-unreachable by ordinary keyboard navigation. Reuse the existing vertical-tab
-helper for Up/Down wrapping and Home/End selection, with focus following selection.
-Declare the vertical orientation and connect every tab to one stable, labelled,
-focusable panel with the site's existing neon focus outline.
+Add missing behavior coverage for the existing Friday Queue Quiz. The scoring
+helper already had unit tests, but the section's answer selection, completion gate,
+recommendation links, edits, and reset had no dedicated interaction coverage.
+Eight new tests protect the complete path from unanswered questions to a usable
+listening recommendation and a fresh attempt.
 
 The working tree was clean, no failed CI diagnostics were supplied, and recent
-maintenance summaries were reviewed. Official news and shows listings are
-unchanged. This reproducible accessibility gap was a useful small fix to an
-existing section. The project-local Friday UI skill was loaded.
+maintenance summaries were reviewed. Official news and shows listings remain
+unchanged. Protecting this existing interaction was a useful small improvement.
+This is test-only work; no UI skill was needed.
 
 ## Changed areas and tests
 
-- `src/app/page.tsx`: milestone keyboard handlers and stable panel semantics;
-  keep the animated content inside the focusable panel.
-- `src/app/page.module.css`: reuse the yellow focus outline and preserve panel
-  height and rounded corners.
-- `src/app/release-milestone-tabs.test.ts`: 14 regression cases cover all four
-  selections, changing panel content, a shared panel target, one selected tab stop,
-  focus requests, wrapping, Home/End, and leaving Tab, horizontal arrows, and
-  modified shortcuts to the browser. Tests invoke real handlers with retained mock
-  hook state and inspect React elements; they do not exercise browser DOM events.
+- `src/app/friday-queue-quiz.test.ts`: exercise the real section handlers with
+  retained mock hook state and explicit renders, using the real scoring helper.
+- Cover four distinct named radio groups, initial unchecked state, progress after
+  each answer, and withholding recommendations until all four questions are done.
+- Cover all four recommendations, their first-track search links, the queue jump
+  link, and exactly one checked option per answered question.
+- Verify replacing an answer does not inflate progress; answers from one render
+  survive successive functional updates; out-of-order answers produce a stable
+  tie result; and editing a completed quiz refreshes its recommendation.
+- Verify reset clears selections, progress, and result links, and permits a fresh
+  recommendation without stale answers.
+
+These are behavior tests of the existing implementation, not a bug reproduction.
+They inspect React elements and invoke handlers; they do not test browser radio
+events, focus, screen-reader announcements, or external Spotify availability.
 
 ## Sources
 
-All sources checked on **2026-11-29**. No news or tour claims were added.
+All sources checked on **2026-11-30**. No news or tour claims were added.
 
 | Source URL | What it supports / access result | Publication / event date |
 | --- | --- | --- |
-| https://www.thecure.com/news/ | Accessible official index; latest entry remains “HEART RESEARCH AUCTION”; provides official social links. | Index undated; latest entry published 2026-11-02. |
+| https://www.thecure.com/news/ | Accessible official index; latest entry remains “HEART RESEARCH AUCTION”; supplies official social links. | Index undated; latest entry published 2026-11-02. |
 | https://www.thecure.com/shows/ | Accessible official page states “No shows currently announced!” | Undated; no upcoming event dates listed. |
 | https://www.youtube.com/thecure | Followed the band's official social link; identifies The Cure but returns navigation/footer without readable posts or videos. | No publication/event dates verified. |
 | https://www.setlist.fm/stats/songs/the-cure-6bd6b266.html?songid=13d6b9a5 | Verified existing fan-resource URL in `src/app/page.tsx`; fetch returned no readable content. No fan statistics or commentary used. | No publication/event dates verified. |
-| https://www.w3.org/WAI/ARIA/apg/patterns/tabs/ | Supports vertical arrow navigation, wrapping, Home/End, tab/panel associations, and a focusable panel when content starts with non-focusable text. | Undated; no event date. |
+
+Test expectations derive from the existing local quiz controls, scoring contract,
+and listening recommendations, rather than external content claims.
 
 ## Validation
 
-- `pnpm exec vitest run src/app/release-milestone-tabs.test.ts` before the fix,
-  after correcting the test harness — **14 failed**, reproducing missing keyboard
-  handlers and vertical orientation. Initial harness and default-selection
-  assumptions were corrected during development.
-- `pnpm check` — passed ESLint, TypeScript, **189 application tests** (including
-  all 14 new cases), **23 feature automation tests**, **27 maintenance tests**,
-  and the Next.js **16.4.5** static production build.
+- `pnpm exec vitest run src/app/friday-queue-quiz.test.ts` — passed **8 tests**.
+- `pnpm check` — passed ESLint, TypeScript, **197 application tests**, **23
+  feature automation tests**, **27 maintenance tests**, and the Next.js **16.4.5**
+  static production build.
 - `pnpm audit --prod --audit-level=high` — exit **0**, **No known vulnerabilities found**.
 - `git diff --check` — passed.
-- Browser verification unavailable: Chromium is installed, but no
-  Playwright/Puppeteer package is available and filesystem permissions denied
-  creating the temporary native browser harness under `/tmp/opencode`. No visual,
-  mobile, real-browser keyboard, or screen-reader review is claimed.
 
 No unresolved check failures or required repairs remain.
