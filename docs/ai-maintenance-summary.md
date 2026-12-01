@@ -1,39 +1,31 @@
-# Daily maintenance — 2026-11-30
+# Daily maintenance — 2026-12-01
 
 ## Pull request description
 
-Add missing behavior coverage for the existing Friday Queue Quiz. The scoring
-helper already had unit tests, but the section's answer selection, completion gate,
-recommendation links, edits, and reset had no dedicated interaction coverage.
-Eight new tests protect the complete path from unanswered questions to a usable
-listening recommendation and a fresh attempt.
+Keep the News Reel's focused “Read source” link available. Previously, its
+five-second autoplay timer could replace the headline and remove the focused
+link while a keyboard visitor was reading or preparing to open it. Focusing the
+source link now pauses rotation through the existing manual-pause state. Manual
+headline navigation remains available, and rotation restarts only with Resume.
 
-The working tree was clean, no failed CI diagnostics were supplied, and recent
-maintenance summaries were reviewed. Official news and shows listings remain
-unchanged. Protecting this existing interaction was a useful small improvement.
-This is test-only work; no UI skill was needed.
+The working tree was clean and no failed CI diagnostics were supplied. Recent
+maintenance summaries were reviewed; official news and shows listings remain
+unchanged. This reproducible accessibility fix improves an existing interaction
+with a one-line behavior change. The project-local Friday UI skill was loaded.
 
 ## Changed areas and tests
 
-- `src/app/friday-queue-quiz.test.ts`: exercise the real section handlers with
-  retained mock hook state and explicit renders, using the real scoring helper.
-- Cover four distinct named radio groups, initial unchecked state, progress after
-  each answer, and withholding recommendations until all four questions are done.
-- Cover all four recommendations, their first-track search links, the queue jump
-  link, and exactly one checked option per answered question.
-- Verify replacing an answer does not inflate progress; answers from one render
-  survive successive functional updates; out-of-order answers produce a stable
-  tie result; and editing a completed quiz refreshes its recommendation.
-- Verify reset clears selections, progress, and result links, and permits a fresh
-  recommendation without stale answers.
-
-These are behavior tests of the existing implementation, not a bug reproduction.
-They inspect React elements and invoke handlers; they do not test browser radio
-events, focus, screen-reader announcements, or external Spotify availability.
+- `src/app/page.tsx`: pause the News Reel when its source link receives focus.
+- `src/app/news-reel-playback.test.ts`: six behavior tests exercise real handlers
+  and fake timers with retained hook state and committed effect cleanup. Cover
+  focus-triggered pause, stable source URLs, timer cancellation, explicit resume
+  with a fresh five-second interval, repeated focus, manual navigation and
+  headline selection while paused, autoplay wrapping, manual Pause/Resume,
+  reduced motion, and timer cleanup on unmount.
 
 ## Sources
 
-All sources checked on **2026-11-30**. No news or tour claims were added.
+All sources checked on **2026-12-01**. No news or tour claims were added.
 
 | Source URL | What it supports / access result | Publication / event date |
 | --- | --- | --- |
@@ -41,17 +33,25 @@ All sources checked on **2026-11-30**. No news or tour claims were added.
 | https://www.thecure.com/shows/ | Accessible official page states “No shows currently announced!” | Undated; no upcoming event dates listed. |
 | https://www.youtube.com/thecure | Followed the band's official social link; identifies The Cure but returns navigation/footer without readable posts or videos. | No publication/event dates verified. |
 | https://www.setlist.fm/stats/songs/the-cure-6bd6b266.html?songid=13d6b9a5 | Verified existing fan-resource URL in `src/app/page.tsx`; fetch returned no readable content. No fan statistics or commentary used. | No publication/event dates verified. |
-
-Test expectations derive from the existing local quiz controls, scoring contract,
-and listening recommendations, rather than external content claims.
+| https://www.w3.org/WAI/ARIA/apg/patterns/carousel/ | Supports stopping automatic rotation when content receives keyboard focus and requiring an explicit request to restart. | Undated; no event date. |
 
 ## Validation
 
-- `pnpm exec vitest run src/app/friday-queue-quiz.test.ts` — passed **8 tests**.
-- `pnpm check` — passed ESLint, TypeScript, **197 application tests**, **23
+- `pnpm exec vitest run src/app/news-reel-playback.test.ts` before the fix —
+  **3 failed, 3 passed**, reproducing rotation continuing after source focus.
+  After the fix — **6 passed**.
+- `pnpm check` — passed ESLint, TypeScript, **203 application tests**, **23
   feature automation tests**, **27 maintenance tests**, and the Next.js **16.4.5**
   static production build.
 - `pnpm audit --prod --audit-level=high` — exit **0**, **No known vulnerabilities found**.
+- Headless Chromium against the production export, driven through its DevTools
+  protocol using an inline Node harness — passed at **1280px** and **390px**:
+  focusing the source retained both its URL and actual DOM focus beyond one
+  rotation interval; Tab reached Resume and Space restarted rotation; the reel
+  stayed within the viewport. Emulated reduced motion kept Motion Off disabled.
+  The initial browser probe lacked focus emulation and failed; enabling browser
+  focus emulation resolved the harness issue. No screen-reader or visual review
+  is claimed.
 - `git diff --check` — passed.
 
 No unresolved check failures or required repairs remain.

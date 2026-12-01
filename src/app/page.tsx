@@ -3512,6 +3512,7 @@ const NewsTicker = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.newsTickerItem}
+                onFocus={() => setIsManuallyPaused(true)}
               >
                 Read source
                 <span className={styles.newsTickerArrow}>→</span>
