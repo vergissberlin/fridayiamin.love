@@ -5104,6 +5104,7 @@ const LyricsMeaningSection = () => {
 };
 
 export default function Home() {
+  const prefersReducedMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll();
   const opacity = useTransform(scrollYProgress, [0, 0.3], [1, 0]);
@@ -5120,31 +5121,34 @@ export default function Home() {
           <div className={styles.gradientOrb3} />
         </div>
 
-        <motion.div className={styles.heroContent} style={{ opacity, scale, y }}>
+        <motion.div
+          className={styles.heroContent}
+          style={prefersReducedMotion ? { opacity: 1, scale: 1, y: 0 } : { opacity, scale, y }}
+        >
           <motion.h1
             className={`${styles.title} glitch`}
             data-text="FRIDAY I'M IN LOVE"
-            initial={{ scale: 0 }}
+            initial={prefersReducedMotion ? false : { scale: 0 }}
             animate={{ scale: 1 }}
-            transition={{ type: "spring", duration: 1 }}
+            transition={prefersReducedMotion ? { duration: 0 } : { type: "spring", duration: 1 }}
           >
             FRIDAY I&apos;m in LOVE
           </motion.h1>
 
           <motion.p
             className={styles.subtitle}
-            initial={{ opacity: 0, y: 30 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5, duration: 0.8 }}
+            transition={prefersReducedMotion ? { duration: 0 } : { delay: 0.5, duration: 0.8 }}
           >
             A love letter to the best day of the week
           </motion.p>
 
           <motion.div
             className={styles.band}
-            initial={{ opacity: 0 }}
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 1, duration: 1 }}
+            transition={prefersReducedMotion ? { duration: 0 } : { delay: 1, duration: 1 }}
           >
             The Cure
           </motion.div>
@@ -5160,7 +5164,7 @@ export default function Home() {
 
         {!isReadingMode && <PatternShapes />}
         <GothicSilhouette />
-        {!isReadingMode && LYRICS.map((line, index) => <FloatingLyric key={line} text={line} index={index} />)}
+        {!isReadingMode && !prefersReducedMotion && LYRICS.map((line, index) => <FloatingLyric key={line} text={line} index={index} />)}
       </motion.section>
 
       <FridayMixtapeNavigator />
