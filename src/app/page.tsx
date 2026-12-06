@@ -2941,10 +2941,15 @@ const FridayMixtapeNavigator = () => {
       return;
     }
 
+    const visibleSections = new Map<Element, IntersectionObserverEntry>();
     const observer = new IntersectionObserver(
       (entries) => {
-        const visibleEntries = entries
-          .filter((entry) => entry.isIntersecting)
+        // Callbacks contain only changed targets, not every visible section.
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) visibleSections.set(entry.target, entry);
+          else visibleSections.delete(entry.target);
+        });
+        const visibleEntries = [...visibleSections.values()]
           .sort((entryA, entryB) => entryB.intersectionRatio - entryA.intersectionRatio);
 
         if (visibleEntries[0]) {
